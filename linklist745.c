@@ -38,27 +38,51 @@ int main(void)
         index_by_address[nodes[i].address] = i;
     }
 
-    /* 按 next 指针遍历链表，只保留首次出现的关键字绝对值。 */
+    /*
+     * 从首结点开始，沿着结点的 next 地址不断向后遍历。
+     * head 保存当前结点地址；循环条件 head != -1 表示链表尚未结束。
+     * 遍历时只保留关键字绝对值第一次出现的结点，重复结点会被删除。
+     */
     while (head != -1) {
+        /*
+         * 用当前结点地址 head 从映射数组中查找其在 nodes 数组中的下标。
+         * 例如 head 为 1001，则 index_by_address[1001] 保存结点的实际下标。
+         */
         int index = index_by_address[head];
         int key;
 
-        /* 链表中存在但未在输入结点中出现的地址视为结束。 */
+        /*
+         * index 等于 -1，说明 head 指向的地址不存在于输入结点中。
+         * 这可能是结点缺失或链表提前断链，此时无法继续遍历。
+         */
         if (index == -1) {
             break;
         }
 
+        /*
+         * 取出当前结点的关键字。正数和负数使用相同的绝对值判断重复，
+         * 例如 21 和 -21 都代表相同的关键字 21。
+         */
         key = nodes[index].key;
-        /* 重复判断使用关键字的绝对值。 */
         if (key < 0) {
             key = -key;
         }
 
+        /*
+         * seen[key] == 0 表示这个绝对值之前没有出现过。
+         * 先标记为已出现，再把当前结点下标存入 kept 数组，
+         * kept_count 同时增加，表示保留结点数量加一。
+         */
         if (!seen[key]) {
             seen[key] = 1;
             kept[kept_count++] = index;
         }
-        /* 移动到下一结点。 */
+
+        /*
+         * 当前结点处理完毕后，head 更新为当前结点的 next 地址。
+         * 下一次循环会查找并处理这个地址对应的结点；
+         * 如果 next 为 -1，则下次循环结束。
+         */
         head = nodes[index].next;
     }
 
